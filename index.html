@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <title>Schach 2 Spieler – Session Code</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- chess.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <!-- PeerJS -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <!-- Start Screen -->
+  <div id="start-screen" class="screen">
+    <div class="card">
+      <h1>♟️ Schach zu zweit</h1>
+      <p class="subtitle">Spiele mit einem Freund – lokal oder über Link</p>
+
+      <button id="btn-create" class="btn primary">Spiel starten</button>
+      
+      <div class="divider">oder</div>
+
+      <div class="join-box">
+        <input id="join-code" type="text" maxlength="6" placeholder="Code eingeben" autocomplete="off" autocapitalize="characters" />
+        <button id="btn-join" class="btn">Beitreten</button>
+      </div>
+
+      <p id="status-start" class="status"></p>
+      <p class="hint">Tipp: Code teilen oder den Link kopieren. Funktioniert auf iPhone, iPad & Desktop.</p>
+    </div>
+  </div>
+
+  <!-- Lobby / Waiting -->
+  <div id="lobby-screen" class="screen hidden">
+    <div class="card">
+      <h2>Warte auf Mitspieler…</h2>
+      <div class="code-display">
+        <span id="session-code">------</span>
+        <button id="btn-copy-code" class="btn small">Code kopieren</button>
+      </div>
+      <button id="btn-copy-link" class="btn secondary">Link kopieren</button>
+      <p id="status-lobby" class="status">Verbinde…</p>
+      <button id="btn-cancel" class="btn ghost">Abbrechen</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen hidden">
+    <header class="game-header">
+      <div class="player-info">
+        <span id="turn-indicator">Weiß am Zug</span>
+        <span id="connection-status" class="dot online" title="Verbindung"></span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-flip" class="icon-btn" title="Brett drehen">🔄</button>
+        <button id="btn-resign" class="icon-btn" title="Aufgeben">🏳️</button>
+      </div>
+    </header>
+
+    <div id="board-wrap">
+      <div id="board"></div>
+    </div>
+
+    <div class="game-info">
+      <div id="captured-white" class="captured"></div>
+      <div id="captured-black" class="captured"></div>
+    </div>
+
+    <div id="chat-panel">
+      <div id="chat-messages"></div>
+      <div class="chat-input-row">
+        <button id="btn-emoji" class="icon-btn">😊</button>
+        <input id="chat-input" type="text" maxlength="120" placeholder="Nachricht…" />
+        <button id="btn-send" class="btn small">Senden</button>
+      </div>
+      <div id="emoji-picker" class="hidden">
+        <button data-emoji="😀">😀</button>
+        <button data-emoji="😂">😂</button>
+        <button data-emoji="😎">😎</button>
+        <button data-emoji="🤔">🤔</button>
+        <button data-emoji="😮">😮</button>
+        <button data-emoji="😢">😢</button>
+        <button data-emoji="🔥">🔥</button>
+        <button data-emoji="👍">👍</button>
+        <button data-emoji="👎">👎</button>
+        <button data-emoji="♟️">♟️</button>
+        <button data-emoji="🏆">🏆</button>
+        <button data-emoji="💥">💥</button>
+        <button data-emoji="🤝">🤝</button>
+        <button data-emoji="❤️">❤️</button>
+        <button data-emoji="😂">😂</button>
+        <button data-emoji="🫡">🫡</button>
+      </div>
+    </div>
+
+    <div id="game-over" class="overlay hidden">
+      <div class="card">
+        <h2 id="game-over-text">Schachmatt!</h2>
+        <button id="btn-new-game" class="btn primary">Neues Spiel</button>
+        <button id="btn-back-home" class="btn ghost">Zur Startseite</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promotion Modal -->
+  <div id="promotion-modal" class="overlay hidden">
+    <div class="card promotion">
+      <p>Umwandlung wählen:</p>
+      <div class="promo-pieces">
+        <button data-piece="q">♕</button>
+        <button data-piece="r">♖</button>
+        <button data-piece="b">♗</button>
+        <button data-piece="n">♘</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
