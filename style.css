@@ -276,31 +276,49 @@ h2 { font-size: 1.25rem; margin-bottom: 16px; }
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   width: 100%;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 
-#board-wrap {
+.board-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  max-width: min(100vw - 12px, calc(100vh - 200px));
-  margin: 8px auto 4px;
+}
+
+#board-wrap {
+  width: min(100vw - 12px, calc(100vh - 210px));
+  height: min(100vw - 12px, calc(100vh - 210px));
+  max-width: 100%;
+  margin: 6px auto 4px;
   aspect-ratio: 1;
   flex-shrink: 0;
   position: relative;
   touch-action: none;
 }
 
-/* Full board when chat minimized */
+/* ===== VOLLANSICHT: Chat minimiert – maximales Brett ===== */
+#game-screen.chat-min .game-main {
+  justify-content: center;
+}
 #game-screen.chat-min #board-wrap {
-  max-width: min(100vw - 12px, calc(100vh - 90px));
+  width: min(100vw - 8px, calc(100vh - 64px));
+  height: min(100vw - 8px, calc(100vh - 64px));
+  max-width: none;
+  margin: 4px auto;
 }
 #game-screen.chat-min #chat-panel {
-  display: none;
+  display: none !important;
 }
 #game-screen.chat-min .game-info {
-  display: none;
+  display: none !important;
+}
+#game-screen.chat-min .board-column {
+  width: auto;
 }
 
 #board {
@@ -408,10 +426,13 @@ h2 { font-size: 1.25rem; margin-bottom: 16px; }
   display: flex;
   justify-content: space-between;
   width: 100%;
-  max-width: min(100vw - 12px, calc(100vh - 200px));
+  max-width: min(100vw - 12px, calc(100vh - 210px));
   padding: 2px 6px 4px;
   font-size: 1.1rem;
   min-height: 26px;
+}
+#game-screen.chat-min .game-info {
+  display: none !important;
 }
 .captured { letter-spacing: 1px; line-height: 1.2; }
 .captured .cap-w { color: var(--piece-white); }
@@ -576,15 +597,15 @@ h2 { font-size: 1.25rem; margin-bottom: 16px; }
     justify-content: center;
     align-items: flex-start;
     gap: 18px;
-    padding: 12px 20px 0;
-    max-width: 1100px;
+    padding: 10px 16px 0;
+    max-width: 1200px;
     margin: 0 auto;
     width: 100%;
   }
 
   #board-wrap {
-    max-width: min(540px, calc(100vh - 90px));
-    width: min(540px, calc(100vh - 90px));
+    width: min(520px, calc(100vh - 80px));
+    height: min(520px, calc(100vh - 80px));
     margin: 0;
   }
 
@@ -592,13 +613,14 @@ h2 { font-size: 1.25rem; margin-bottom: 16px; }
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: auto;
   }
 
   #chat-panel {
     max-width: 300px;
     width: 300px;
-    max-height: min(540px, calc(100vh - 90px));
-    height: min(540px, calc(100vh - 90px));
+    max-height: min(520px, calc(100vh - 80px));
+    height: min(520px, calc(100vh - 80px));
     border-radius: 14px;
     margin-top: 0;
     flex: none;
@@ -609,9 +631,13 @@ h2 { font-size: 1.25rem; margin-bottom: 16px; }
     flex: 1;
   }
 
+  /* Vollansicht Desktop: maximales Brett */
+  #game-screen.chat-min .game-main {
+    padding-top: 8px;
+  }
   #game-screen.chat-min #board-wrap {
-    max-width: min(640px, calc(100vh - 90px));
-    width: min(640px, calc(100vh - 90px));
+    width: min(92vw, calc(100vh - 70px), 720px);
+    height: min(92vw, calc(100vh - 70px), 720px);
   }
 
   .piece { font-size: clamp(2rem, 5vw, 3.6rem); }
@@ -619,14 +645,18 @@ h2 { font-size: 1.25rem; margin-bottom: 16px; }
 
 @media (min-width: 1100px) {
   #board-wrap {
-    max-width: 600px;
-    width: 600px;
+    width: min(580px, calc(100vh - 80px));
+    height: min(580px, calc(100vh - 80px));
   }
   #chat-panel {
     max-width: 320px;
     width: 320px;
-    height: 600px;
-    max-height: 600px;
+    height: min(580px, calc(100vh - 80px));
+    max-height: min(580px, calc(100vh - 80px));
+  }
+  #game-screen.chat-min #board-wrap {
+    width: min(90vw, calc(100vh - 70px), 780px);
+    height: min(90vw, calc(100vh - 70px), 780px);
   }
   .piece { font-size: 3.8rem; }
 }
