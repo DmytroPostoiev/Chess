@@ -6,58 +6,72 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1a1a2e" />
-  <title>Schach 2 Spieler – Session Code</title>
+  <title>Chess P2P</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- chess.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-  <!-- PeerJS -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
-  <!-- Start Screen -->
-  <div id="start-screen" class="screen">
-    <div class="card">
-      <h1>♟️ Schach zu zweit</h1>
-      <p class="subtitle">Spiele mit einem Freund – lokal oder über Link</p>
-
-      <button id="btn-create" class="btn primary">Spiel starten</button>
-      
-      <div class="divider">oder</div>
-
-      <div class="join-box">
-        <input id="join-code" type="text" maxlength="6" placeholder="Code eingeben" autocomplete="off" autocapitalize="characters" />
-        <button id="btn-join" class="btn">Beitreten</button>
+  <div id="settings-wrap">
+    <button id="btn-settings" class="gear-btn" title="Settings">⚙️</button>
+    <div id="settings-menu" class="settings-menu hidden">
+      <div class="settings-section">
+        <label data-i18n="lang">Sprache</label>
+        <select id="set-lang">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="uk">Українська</option>
+        </select>
       </div>
-
-      <p id="status-start" class="status"></p>
-      <p class="hint">Tipp: Code teilen oder den Link kopieren. Funktioniert auf iPhone, iPad & Desktop.</p>
+      <div class="settings-section">
+        <label data-i18n="bgColor">Hintergrundfarbe</label>
+        <input type="color" id="set-bgcolor" value="#0f0f1a" />
+      </div>
+      <div class="settings-section">
+        <label data-i18n="bgImage">Hintergrundbild</label>
+        <input type="file" id="set-bgimage" accept="image/*" />
+        <button id="btn-clear-bg" class="btn small ghost" data-i18n="clearBg">Bild entfernen</button>
+      </div>
     </div>
   </div>
 
-  <!-- Lobby / Waiting -->
+  <div id="start-screen" class="screen">
+    <div class="card start-card">
+      <div class="logo">♟️</div>
+      <h1 data-i18n="title">Schach</h1>
+      <button id="btn-create" class="btn primary" data-i18n="create">Spiel starten</button>
+      <div class="join-box">
+        <input id="join-code" type="text" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters" />
+      </div>
+      <button id="btn-join" class="btn" data-i18n="join">Beitreten</button>
+      <p id="status-start" class="status"></p>
+    </div>
+  </div>
+
   <div id="lobby-screen" class="screen hidden">
     <div class="card">
-      <h2>Warte auf Mitspieler…</h2>
+      <h2 data-i18n="waiting">Warte auf Mitspieler…</h2>
       <div class="code-display">
         <span id="session-code">------</span>
-        <button id="btn-copy-code" class="btn small">Code kopieren</button>
+        <button id="btn-copy-code" class="btn small" data-i18n="copyCode">Code kopieren</button>
       </div>
-      <button id="btn-copy-link" class="btn secondary">Link kopieren</button>
-      <p id="status-lobby" class="status">Verbinde…</p>
-      <button id="btn-cancel" class="btn ghost">Abbrechen</button>
+      <button id="btn-copy-link" class="btn secondary" data-i18n="copyLink">Link kopieren</button>
+      <p id="status-lobby" class="status"></p>
+      <button id="btn-cancel" class="btn ghost" data-i18n="cancel">Abbrechen</button>
     </div>
   </div>
 
-  <!-- Game Screen -->
   <div id="game-screen" class="screen hidden">
     <header class="game-header">
       <div class="player-info">
-        <span id="turn-indicator">Weiß am Zug</span>
-        <span id="connection-status" class="dot online" title="Verbindung"></span>
+        <span id="turn-indicator">–</span>
+        <span id="connection-status" class="dot online"></span>
       </div>
       <div class="header-actions">
-        <button id="btn-flip" class="icon-btn" title="Brett drehen">🔄</button>
-        <button id="btn-resign" class="icon-btn" title="Aufgeben">🏳️</button>
+        <button id="btn-toggle-chat" class="icon-btn" title="Chat">💬</button>
+        <button id="btn-flip" class="icon-btn" title="Flip">🔄</button>
+        <button id="btn-resign" class="icon-btn" title="Resign">🏳️</button>
       </div>
     </header>
 
@@ -72,12 +86,16 @@
         </div>
       </div>
 
-      <div id="chat-panel">
+      <div id="chat-panel" class="chat-open">
+        <div class="chat-header">
+          <span data-i18n="chat">Chat</span>
+          <button id="btn-minimize-chat" class="icon-btn tiny">−</button>
+        </div>
         <div id="chat-messages"></div>
         <div class="chat-input-row">
-          <button id="btn-emoji" class="icon-btn">😊</button>
-          <input id="chat-input" type="text" maxlength="120" placeholder="Nachricht…" />
-          <button id="btn-send" class="btn small">Senden</button>
+          <button id="btn-emoji" class="icon-btn tiny">😊</button>
+          <input id="chat-input" type="text" maxlength="120" placeholder="…" />
+          <button id="btn-send" class="btn small send-btn">➤</button>
         </div>
         <div id="emoji-picker" class="hidden">
           <button data-emoji="😀">😀</button>
@@ -101,17 +119,16 @@
 
     <div id="game-over" class="overlay hidden">
       <div class="card">
-        <h2 id="game-over-text">Schachmatt!</h2>
-        <button id="btn-new-game" class="btn primary">Neues Spiel</button>
-        <button id="btn-back-home" class="btn ghost">Zur Startseite</button>
+        <h2 id="game-over-text">–</h2>
+        <button id="btn-new-game" class="btn primary" data-i18n="newGame">Neues Spiel</button>
+        <button id="btn-back-home" class="btn ghost" data-i18n="home">Zur Startseite</button>
       </div>
     </div>
   </div>
 
-  <!-- Promotion Modal -->
   <div id="promotion-modal" class="overlay hidden">
     <div class="card promotion">
-      <p>Umwandlung wählen:</p>
+      <p data-i18n="promote">Umwandlung:</p>
       <div class="promo-pieces">
         <button data-piece="q">♕</button>
         <button data-piece="r">♖</button>
