@@ -15,7 +15,7 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --bar-h: 46px;
   --foot-h: 46px;
-  --persp: 48deg;
+  --persp: 42deg;
   --piece-size: 1;
 }
 
@@ -144,46 +144,74 @@ html, body {
 #session-code { font-size: 2rem; font-weight: 700; letter-spacing: 5px; color: #a5b4fc; }
 .code-display .btn.small { width: 100%; }
 
-/* ===== 3D BOARD SCENE ===== */
+/* ===== 3D BOARD SCENE – centered ===== */
 #game-screen {
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   padding-top: calc(var(--bar-h) + var(--safe-top));
   padding-bottom: calc(var(--foot-h) + var(--safe));
-  background: radial-gradient(ellipse at center, #2a2a2a 0%, #111 70%);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, #2e2e32 0%, #1a1a1a 45%, #0c0c0c 100%);
 }
 
 #scene {
   width: 100%;
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 1100px;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
   overflow: hidden;
   min-height: 0;
+  position: relative;
+}
+
+/* soft floor under board for depth */
+#scene::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: min(70vw, 420px);
+  height: 28px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.55) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(4px);
 }
 
 #board-frame {
-  /* outer wooden frame look */
-  padding: 3.2%;
-  background: linear-gradient(145deg, #5c3d1e 0%, #3d2810 40%, #2a1a08 100%);
-  border-radius: 6px;
+  position: relative;
+  z-index: 1;
+  padding: 3.5%;
+  background:
+    linear-gradient(160deg, #6b4520 0%, #4a2e12 35%, #2e1c0a 75%, #1a1006 100%);
+  border-radius: 8px;
   box-shadow:
-    0 20px 50px rgba(0,0,0,0.7),
-    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 25px 60px rgba(0,0,0,0.75),
+    0 8px 20px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,220,180,0.12),
+    inset 0 -2px 6px rgba(0,0,0,0.35),
     0 0 0 2px #1a1008;
   transform: rotateX(var(--persp));
   transform-style: preserve-3d;
-  /* size: fit viewport */
-  width: min(94vw, calc((100vh - var(--bar-h) - var(--foot-h) - var(--safe-top) - var(--safe)) * 1.05));
-  max-width: 620px;
+  width: min(92vw, calc((100vh - var(--bar-h) - var(--foot-h) - var(--safe-top) - var(--safe) - 12px) * 0.95));
+  max-width: 560px;
+  margin: 0 auto;
 }
 
 #board-3d {
   width: 100%;
   aspect-ratio: 1;
   transform-style: preserve-3d;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 24px rgba(0,0,0,0.3);
 }
 
 #board {
@@ -239,17 +267,18 @@ html, body {
 
 /* ===== PIECES – identical size for all ===== */
 .piece {
-  /* Same em size for every piece type → equal visual size */
-  font-size: calc(min(94vw, 620px) / 8 * 0.78);
+  /* Same size for every piece type */
+  font-size: calc(min(92vw, 560px) / 8 * 0.80);
   line-height: 1;
   width: 1em; height: 1em;
   display: flex; align-items: center; justify-content: center;
   pointer-events: none;
   z-index: 5;
-  transform: translateZ(12px) rotateX(calc(var(--persp) * -0.85));
+  /* stand upright against board tilt */
+  transform: translateZ(18px) rotateX(calc(var(--persp) * -0.92));
   transform-style: preserve-3d;
   font-family: "Segoe UI Symbol", "Apple Color Emoji", "Noto Sans Symbols 2", "DejaVu Sans", serif;
-  transition: transform 0.12s ease;
+  transition: transform 0.15s ease;
 }
 
 /* White = ivory / cream like the screenshot */
@@ -379,28 +408,37 @@ html, body {
   width: 58px; height: 58px; font-size: 1.9rem; cursor: pointer; color: #f5f0e6;
 }
 
-/* Desktop */
+/* Desktop – board centered, larger */
 @media (min-width: 800px) {
+  #scene {
+    perspective: 1600px;
+    perspective-origin: 50% 42%;
+  }
   #board-frame {
-    width: min(560px, calc((100vh - var(--bar-h) - var(--foot-h) - 20px) * 1.08));
-    max-width: 640px;
+    width: min(520px, calc((100vh - var(--bar-h) - var(--foot-h) - 24px) * 0.92));
+    max-width: 580px;
   }
   .piece {
-    font-size: calc(min(560px, 100vh - var(--bar-h) - var(--foot-h)) / 8 * 0.78);
+    font-size: calc(min(520px, 100vh - var(--bar-h) - var(--foot-h)) / 8 * 0.80);
   }
   .chat-overlay {
     top: calc(var(--bar-h) + var(--safe-top));
     bottom: calc(var(--foot-h) + var(--safe));
     border-radius: 12px 0 0 12px;
   }
+  #scene::after {
+    width: min(50vw, 380px);
+    bottom: 10%;
+  }
 }
 
 @media (min-width: 1100px) {
   #board-frame {
-    width: min(640px, calc((100vh - var(--bar-h) - var(--foot-h) - 20px) * 1.08));
+    width: min(580px, calc((100vh - var(--bar-h) - var(--foot-h) - 24px) * 0.92));
+    max-width: 620px;
   }
   .piece {
-    font-size: calc(min(640px, 100vh - var(--bar-h) - var(--foot-h)) / 8 * 0.78);
+    font-size: calc(min(580px, 100vh - var(--bar-h) - var(--foot-h)) / 8 * 0.80);
   }
 }
 
