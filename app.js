@@ -1,4 +1,4 @@
-/* ===== Chess P2P ===== */
+/* ===== Chess P2P – 3D Board ===== */
 (function () {
   "use strict";
 
@@ -8,56 +8,52 @@
       waiting: "Warten…", copyCode: "Code", copyLink: "Link", cancel: "✕",
       chat: "Chat", newGame: "Neues Spiel", home: "Home", ok: "OK",
       lang: "Sprache", bgColor: "Hintergrund", bgImage: "Bild", clearBg: "Entfernen",
-      yourName: "Dein Name", yourTurn: "Du bist dran", oppTurn: "Gegner am Zug",
-      white: "Weiß", black: "Schwarz",
-      connected: "Verbunden", disconnected: "Offline",
+      perspective: "3D-Brett", yourName: "Dein Name", yourTurn: "Du bist dran",
+      white: "Weiß", black: "Schwarz", connected: "Verbunden", disconnected: "Offline",
       mate: "Schachmatt!", wins: "gewinnt", stalemate: "Patt", draw: "Remis",
       resignYou: "Aufgegeben", resignOpp: "Gegner aufgegeben",
       saved: "Gespeichert", codeCopied: "Code kopiert", linkCopied: "Link kopiert",
       codeNotFound: "Code nicht gefunden", enterCode: "Code eingeben",
-      connecting: "Verbinde…", rejoin: "Weiter", nameSet: "Name gesetzt"
+      connecting: "Verbinde…", nameSet: "Name gesetzt", lastMove: "Zug"
     },
     en: {
       title: "Chess", create: "Start game", join: "Join", continue: "Continue",
       waiting: "Waiting…", copyCode: "Code", copyLink: "Link", cancel: "✕",
       chat: "Chat", newGame: "New game", home: "Home", ok: "OK",
       lang: "Language", bgColor: "Background", bgImage: "Image", clearBg: "Remove",
-      yourName: "Your name", yourTurn: "Your turn", oppTurn: "Opponent's turn",
-      white: "White", black: "Black",
-      connected: "Connected", disconnected: "Offline",
+      perspective: "3D board", yourName: "Your name", yourTurn: "Your turn",
+      white: "White", black: "Black", connected: "Connected", disconnected: "Offline",
       mate: "Checkmate!", wins: "wins", stalemate: "Stalemate", draw: "Draw",
       resignYou: "Resigned", resignOpp: "Opponent resigned",
       saved: "Saved", codeCopied: "Code copied", linkCopied: "Link copied",
       codeNotFound: "Code not found", enterCode: "Enter code",
-      connecting: "Connecting…", rejoin: "Resume", nameSet: "Name set"
+      connecting: "Connecting…", nameSet: "Name set", lastMove: "Move"
     },
     ru: {
       title: "Шахматы", create: "Начать", join: "Войти", continue: "Продолжить",
       waiting: "Ожидание…", copyCode: "Код", copyLink: "Ссылка", cancel: "✕",
       chat: "Чат", newGame: "Новая игра", home: "Домой", ok: "OK",
       lang: "Язык", bgColor: "Фон", bgImage: "Картинка", clearBg: "Убрать",
-      yourName: "Ваше имя", yourTurn: "Ваш ход", oppTurn: "Ход соперника",
-      white: "Белые", black: "Чёрные",
-      connected: "Подключено", disconnected: "Офлайн",
+      perspective: "3D-доска", yourName: "Ваше имя", yourTurn: "Ваш ход",
+      white: "Белые", black: "Чёрные", connected: "Подключено", disconnected: "Офлайн",
       mate: "Мат!", wins: "победили", stalemate: "Пат", draw: "Ничья",
       resignYou: "Вы сдались", resignOpp: "Соперник сдался",
       saved: "Сохранено", codeCopied: "Код скопирован", linkCopied: "Ссылка скопирована",
       codeNotFound: "Код не найден", enterCode: "Введите код",
-      connecting: "Подключение…", rejoin: "Продолжить", nameSet: "Имя задано"
+      connecting: "Подключение…", nameSet: "Имя задано", lastMove: "Ход"
     },
     uk: {
       title: "Шахи", create: "Почати", join: "Увійти", continue: "Продовжити",
       waiting: "Очікування…", copyCode: "Код", copyLink: "Посилання", cancel: "✕",
       chat: "Чат", newGame: "Нова гра", home: "Додому", ok: "OK",
       lang: "Мова", bgColor: "Фон", bgImage: "Зображення", clearBg: "Прибрати",
-      yourName: "Ваше ім'я", yourTurn: "Ваш хід", oppTurn: "Хід суперника",
-      white: "Білі", black: "Чорні",
-      connected: "Підключено", disconnected: "Офлайн",
+      perspective: "3D-дошка", yourName: "Ваше ім'я", yourTurn: "Ваш хід",
+      white: "Білі", black: "Чорні", connected: "Підключено", disconnected: "Офлайн",
       mate: "Мат!", wins: "перемогли", stalemate: "Пат", draw: "Нічия",
       resignYou: "Ви здалися", resignOpp: "Суперник здався",
       saved: "Збережено", codeCopied: "Код скопійовано", linkCopied: "Посилання скопійовано",
       codeNotFound: "Код не знайдено", enterCode: "Введіть код",
-      connecting: "Підключення…", rejoin: "Продовжити", nameSet: "Ім'я задано"
+      connecting: "Підключення…", nameSet: "Ім'я задано", lastMove: "Хід"
     }
   };
 
@@ -71,16 +67,16 @@
     document.documentElement.lang = lang;
   }
 
-  // State
   let game = new Chess();
   let peer = null, conn = null;
   let isHost = false, myColor = "w";
   let selectedSquare = null, lastMove = null, boardFlipped = false;
   let pendingPromotion = null, reconnectAttempts = 0;
-  let sessionCode = "", gameEnded = false;
-  let moveQueue = [];
+  let sessionCode = "", gameEnded = false, moveQueue = [];
   let myName = localStorage.getItem("chess_myname") || "";
   let oppName = "";
+  let lastMoveBy = null; // "me" | "opp" | color
+  let lastMoveSan = "";
   let dragFrom = null, dragGhost = null, isDragging = false, pointerId = null;
   let toastTimer = null;
 
@@ -104,8 +100,9 @@
   const chatPanel = $("chat-panel");
   const nameModal = $("name-modal");
   const toastEl = $("toast");
+  const lastMoveBar = $("last-move-bar");
+  const lastMoveText = $("last-move-text");
 
-  // Toast
   function toast(msg, ms) {
     if (!msg) return;
     clearTimeout(toastTimer);
@@ -114,10 +111,9 @@
     toastTimer = setTimeout(() => {
       toastEl.classList.add("fade-out");
       setTimeout(() => toastEl.classList.add("hidden"), 350);
-    }, ms || 1800);
+    }, ms || 1600);
   }
 
-  // Sound
   let audioCtx = null;
   function playNotifySound() {
     try {
@@ -132,14 +128,13 @@
     } catch (_) {}
   }
 
-  // Save / load session
   function saveSession() {
     if (!sessionCode) return;
-    const data = {
-      code: sessionCode, fen: game.fen(), lastMove, myColor, isHost,
-      ended: gameEnded, myName, oppName, ts: Date.now()
-    };
     try {
+      const data = {
+        code: sessionCode, fen: game.fen(), lastMove, myColor, isHost,
+        ended: gameEnded, myName, oppName, lastMoveBy, lastMoveSan, ts: Date.now()
+      };
       localStorage.setItem("chess_save", JSON.stringify(data));
       localStorage.setItem("chess_session_" + sessionCode, JSON.stringify(data));
     } catch (_) {}
@@ -189,10 +184,22 @@
     while (moveQueue.length && conn && conn.open) conn.send(moveQueue.shift());
   }
 
-  // Board
-  function renderBoard(animTo) {
+  function updateLastMoveUI() {
+    if (!lastMove || !lastMoveSan) {
+      lastMoveBar.classList.add("hidden");
+      return;
+    }
+    const who = lastMoveBy === "me"
+      ? (myName || t("white"))
+      : (oppName || (lastMoveBy === "w" ? t("white") : t("black")));
+    lastMoveText.textContent = who + ": " + lastMoveSan;
+    lastMoveBar.classList.remove("hidden");
+  }
+
+  function renderBoard() {
     boardEl.innerHTML = "";
     const flipped = boardFlipped || myColor === "b";
+
     for (let row = 0; row < 8; row++) {
       for (let col = 0; col < 8; col++) {
         const fileIdx = flipped ? 7 - col : col;
@@ -200,12 +207,49 @@
         const sq = String.fromCharCode(97 + fileIdx) + (rankIdx + 1);
         const piece = game.get(sq);
         const isLight = (fileIdx + rankIdx) % 2 === 1;
+
         const div = document.createElement("div");
         div.className = "square " + (isLight ? "light" : "dark");
         div.dataset.square = sq;
+
         if (selectedSquare === sq) div.classList.add("selected");
-        if (lastMove && (lastMove.from === sq || lastMove.to === sq)) div.classList.add("last-move");
-        if (piece && piece.type === "k" && game.in_check() && piece.color === game.turn()) div.classList.add("check");
+        if (lastMove) {
+          if (lastMove.from === sq) div.classList.add("last-from");
+          if (lastMove.to === sq) div.classList.add("last-to");
+        }
+        if (piece && piece.type === "k" && game.in_check() && piece.color === game.turn()) {
+          div.classList.add("check");
+        }
+
+        // coordinate labels on edge
+        if (!flipped) {
+          if (rankIdx === 0) {
+            const lab = document.createElement("span");
+            lab.className = "sq-label file";
+            lab.textContent = String.fromCharCode(97 + fileIdx);
+            div.appendChild(lab);
+          }
+          if (fileIdx === 0) {
+            const lab = document.createElement("span");
+            lab.className = "sq-label rank";
+            lab.textContent = String(rankIdx + 1);
+            div.appendChild(lab);
+          }
+        } else {
+          if (rankIdx === 7) {
+            const lab = document.createElement("span");
+            lab.className = "sq-label file";
+            lab.textContent = String.fromCharCode(97 + fileIdx);
+            div.appendChild(lab);
+          }
+          if (fileIdx === 7) {
+            const lab = document.createElement("span");
+            lab.className = "sq-label rank";
+            lab.textContent = String(rankIdx + 1);
+            div.appendChild(lab);
+          }
+        }
+
         if (piece) {
           const key = piece.color + piece.type.toUpperCase();
           const span = document.createElement("span");
@@ -214,32 +258,19 @@
           div.appendChild(span);
           div.classList.add("has-piece");
         }
+
         if (selectedSquare) {
           const moves = game.moves({ square: selectedSquare, verbose: true });
           if (moves.some(m => m.to === sq)) div.classList.add("possible");
         }
+
         div.addEventListener("pointerdown", onPointerDown);
         boardEl.appendChild(div);
       }
     }
-    if (animTo) {
-      const dest = boardEl.querySelector(`[data-square="${animTo}"] .piece`);
-      if (dest) {
-        dest.style.transform = "scale(1.12)";
-        requestAnimationFrame(() => {
-          dest.style.transition = "transform 0.15s ease-out";
-          dest.style.transform = "scale(1)";
-        });
-      }
-    }
     updateCaptured();
-    updateTurnToast();
+    updateLastMoveUI();
     saveSession();
-  }
-
-  function updateTurnToast() {
-    if (game.game_over() || gameEnded) return;
-    if (game.turn() === myColor) toast(t("yourTurn"), 1600);
   }
 
   function updateCaptured() {
@@ -251,14 +282,15 @@
     const order = ["q", "r", "b", "n", "p"];
     let htmlW = "", htmlB = "";
     order.forEach(tp => {
-      for (let i = 0; i < start[tp] - counts.b[tp]; i++) htmlW += `<span class="cap-b">${PIECES["b" + tp.toUpperCase()]}</span>`;
-      for (let i = 0; i < start[tp] - counts.w[tp]; i++) htmlB += `<span class="cap-w">${PIECES["w" + tp.toUpperCase()]}</span>`;
+      for (let i = 0; i < start[tp] - counts.b[tp]; i++)
+        htmlW += `<span class="cap-b">${PIECES["b" + tp.toUpperCase()]}</span>`;
+      for (let i = 0; i < start[tp] - counts.w[tp]; i++)
+        htmlB += `<span class="cap-w">${PIECES["w" + tp.toUpperCase()]}</span>`;
     });
     $("captured-white").innerHTML = htmlW;
     $("captured-black").innerHTML = htmlB;
   }
 
-  // Pointer
   function squareFromPoint(x, y) {
     const el = document.elementFromPoint(x, y);
     if (!el) return null;
@@ -357,8 +389,14 @@
     if (!move) return false;
     selectedSquare = null;
     lastMove = { from, to };
-    renderBoard(to);
-    send({ type: "move", from, to, promotion: promotion || "q", fen: game.fen() });
+    lastMoveSan = move.san;
+    lastMoveBy = "me";
+    renderBoard();
+    if (game.turn() === myColor) toast(t("yourTurn"), 1400);
+    send({
+      type: "move", from, to, promotion: promotion || "q",
+      fen: game.fen(), san: move.san, by: myName || myColor
+    });
     checkGameOver();
     return true;
   }
@@ -368,12 +406,17 @@
     const move = game.move({ from: data.from, to: data.to, promotion: data.promotion || "q" });
     if (move) {
       lastMove = { from: data.from, to: data.to };
+      lastMoveSan = data.san || move.san;
+      lastMoveBy = "opp";
       selectedSquare = null;
-      renderBoard(data.to);
+      renderBoard();
+      toast(t("yourTurn"), 1600);
       checkGameOver();
     } else if (data.fen) {
       game.load(data.fen);
       lastMove = { from: data.from, to: data.to };
+      lastMoveSan = data.san || (data.from + "–" + data.to);
+      lastMoveBy = "opp";
       renderBoard();
       checkGameOver();
     }
@@ -396,7 +439,12 @@
   }
 
   function askName(cb) {
-    if (myName) { cb(); return; }
+    if (myName) {
+      $("name-badge").textContent = myName;
+      $("name-badge").classList.remove("hidden");
+      cb();
+      return;
+    }
     nameModal.classList.remove("hidden");
     $("name-input").value = "";
     $("name-input").focus();
@@ -407,7 +455,7 @@
         localStorage.setItem("chess_myname", myName);
         $("name-badge").textContent = myName;
         $("name-badge").classList.remove("hidden");
-        toast(t("nameSet"), 1200);
+        toast(t("nameSet"), 1000);
       }
       nameModal.classList.add("hidden");
       cb();
@@ -416,7 +464,6 @@
     $("name-input").onkeydown = (e) => { if (e.key === "Enter") done(); };
   }
 
-  // PeerJS
   function createPeer(id) {
     peer = new Peer(id, {
       debug: 1,
@@ -425,9 +472,7 @@
         { urls: "stun:global.stun.twilio.com:3478" }
       ]}
     });
-    peer.on("open", () => {
-      $("status-lobby").textContent = t("waiting");
-    });
+    peer.on("open", () => { $("status-lobby").textContent = t("waiting"); });
     peer.on("connection", (c) => {
       if (conn && conn.open) { c.close(); return; }
       setupConnection(c);
@@ -451,9 +496,9 @@
     conn.on("open", () => {
       reconnectAttempts = 0;
       flushQueue();
-      toast(t("connected"), 1500);
+      toast(t("connected"), 1400);
       if (isHost) {
-        send({ type: "init", color: "b", fen: game.fen(), lastMove, ended: gameEnded, name: myName });
+        send({ type: "init", color: "b", fen: game.fen(), lastMove, lastMoveSan, lastMoveBy, ended: gameEnded, name: myName });
         myColor = "w";
         boardFlipped = false;
         askName(() => {
@@ -475,8 +520,14 @@
           myColor = data.color || "b";
           if (data.fen) game.load(data.fen);
           if (data.lastMove) lastMove = data.lastMove;
+          if (data.lastMoveSan) lastMoveSan = data.lastMoveSan;
+          if (data.lastMoveBy) lastMoveBy = data.lastMoveBy === "me" ? "opp" : "me";
           gameEnded = !!data.ended;
-          if (data.name) oppName = data.name;
+          if (data.name) {
+            oppName = data.name;
+            $("opp-badge").textContent = oppName;
+            $("opp-badge").classList.remove("hidden");
+          }
           boardFlipped = myColor === "b";
           renderBoard();
           if (gameEnded) gameOverEl.classList.remove("hidden");
@@ -489,13 +540,19 @@
           break;
         case "name":
           oppName = data.name || "";
+          if (oppName) {
+            $("opp-badge").textContent = oppName;
+            $("opp-badge").classList.remove("hidden");
+          }
           break;
         case "resign":
           showGameOver(t("resignOpp"));
           break;
         case "newgame":
-          game.reset(); lastMove = null; selectedSquare = null; gameEnded = false;
+          game.reset(); lastMove = null; lastMoveSan = ""; lastMoveBy = null;
+          selectedSquare = null; gameEnded = false;
           gameOverEl.classList.add("hidden");
+          lastMoveBar.classList.add("hidden");
           renderBoard();
           break;
       }
@@ -511,16 +568,14 @@
     reconnectAttempts++;
     setTimeout(() => {
       if (!peer || peer.destroyed) return;
-      if (!isHost) {
-        const nc = peer.connect(sessionCode, { reliable: true });
-        setupConnection(nc);
-      }
+      if (!isHost) setupConnection(peer.connect(sessionCode, { reliable: true }));
     }, 2000 + reconnectAttempts * 500);
   }
 
   // UI
   $("btn-create").addEventListener("click", () => {
-    isHost = true; gameEnded = false; game = new Chess(); lastMove = null;
+    isHost = true; gameEnded = false; game = new Chess();
+    lastMove = null; lastMoveSan = ""; lastMoveBy = null;
     sessionCode = generateCode();
     $("session-code").textContent = sessionCode;
     showScreen("lobby-screen");
@@ -540,9 +595,7 @@
         { urls: "stun:global.stun.twilio.com:3478" }
       ]}
     });
-    peer.on("open", () => {
-      setupConnection(peer.connect(sessionCode, { reliable: true }));
-    });
+    peer.on("open", () => setupConnection(peer.connect(sessionCode, { reliable: true })));
     peer.on("error", () => { $("status-start").textContent = t("codeNotFound"); });
   });
 
@@ -550,7 +603,6 @@
     if (e.key === "Enter") $("btn-join").click();
   });
 
-  // Continue saved game
   const saved = loadSave();
   if (saved && saved.code) {
     $("btn-continue").classList.remove("hidden");
@@ -558,6 +610,8 @@
       sessionCode = saved.code;
       try { game.load(saved.fen); } catch (_) {}
       lastMove = saved.lastMove;
+      lastMoveSan = saved.lastMoveSan || "";
+      lastMoveBy = saved.lastMoveBy;
       myColor = saved.myColor || "w";
       isHost = !!saved.isHost;
       myName = saved.myName || myName;
@@ -571,9 +625,7 @@
         $("session-code").textContent = sessionCode;
         showScreen("lobby-screen");
         createPeer(sessionCode);
-      } else {
-        $("btn-join").click();
-      }
+      } else $("btn-join").click();
     });
   }
 
@@ -590,13 +642,18 @@
     showScreen("start-screen");
   });
 
-  $("btn-flip").addEventListener("click", () => { boardFlipped = !boardFlipped; renderBoard(); });
+  $("btn-flip").addEventListener("click", () => {
+    boardFlipped = !boardFlipped;
+    renderBoard();
+  });
   $("btn-resign").addEventListener("click", () => {
     if (confirm("OK?")) { send({ type: "resign" }); showGameOver(t("resignYou")); }
   });
   $("btn-new-game").addEventListener("click", () => {
-    game.reset(); lastMove = null; selectedSquare = null; gameEnded = false;
+    game.reset(); lastMove = null; lastMoveSan = ""; lastMoveBy = null;
+    selectedSquare = null; gameEnded = false;
     gameOverEl.classList.add("hidden");
+    lastMoveBar.classList.add("hidden");
     renderBoard();
     send({ type: "newgame" });
   });
@@ -605,13 +662,8 @@
     location.href = location.pathname;
   });
 
-  // Save button
-  $("btn-save").addEventListener("click", () => {
-    saveSession();
-    toast(t("saved"), 1500);
-  });
+  $("btn-save").addEventListener("click", () => { saveSession(); toast(t("saved"), 1400); });
 
-  // Chat
   $("btn-chat").addEventListener("click", () => {
     chatPanel.classList.toggle("hidden");
     settingsMenu.classList.add("hidden");
@@ -634,14 +686,14 @@
   });
 
   promotionModal.addEventListener("click", (e) => {
-    if (e.target.dataset.piece && pendingPromotion) {
-      doMove(pendingPromotion.from, pendingPromotion.to, e.target.dataset.piece);
+    const btn = e.target.closest("[data-piece]");
+    if (btn && pendingPromotion) {
+      doMove(pendingPromotion.from, pendingPromotion.to, btn.dataset.piece);
       pendingPromotion = null;
       promotionModal.classList.add("hidden");
     }
   });
 
-  // Settings
   $("btn-settings").addEventListener("click", (e) => {
     e.stopPropagation();
     settingsMenu.classList.toggle("hidden");
@@ -658,6 +710,22 @@
     lang = $("set-lang").value;
     localStorage.setItem("chess_lang", lang);
     applyI18n();
+    updateLastMoveUI();
+  });
+
+  // Perspective slider
+  const perspSlider = $("set-perspective");
+  const savedPersp = localStorage.getItem("chess_persp");
+  if (savedPersp !== null) {
+    perspSlider.value = savedPersp;
+    document.documentElement.style.setProperty("--persp", savedPersp + "deg");
+    if (+savedPersp === 0) document.body.classList.add("flat-board");
+  }
+  perspSlider.addEventListener("input", () => {
+    const v = perspSlider.value;
+    document.documentElement.style.setProperty("--persp", v + "deg");
+    localStorage.setItem("chess_persp", v);
+    document.body.classList.toggle("flat-board", +v === 0);
   });
 
   const savedBg = localStorage.getItem("chess_bgcolor");
