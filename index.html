@@ -4,18 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="theme-color" content="#1a1a1a" />
   <title>Chess P2P</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
-  <!-- Top bar: gear + actions (outside board) -->
   <div id="top-bar">
     <div id="top-left">
       <span id="name-badge" class="hidden"></span>
+      <span id="opp-badge" class="hidden"></span>
+    </div>
+    <div id="last-move-bar" class="hidden">
+      <span id="last-move-text"></span>
     </div>
     <div id="top-right">
       <button id="btn-chat" class="bar-btn hidden" title="Chat">💬</button>
@@ -24,7 +26,6 @@
     </div>
   </div>
 
-  <!-- Settings dropdown -->
   <div id="settings-menu" class="dropdown hidden">
     <div class="settings-section">
       <label data-i18n="lang">Sprache</label>
@@ -37,16 +38,19 @@
     </div>
     <div class="settings-section">
       <label data-i18n="bgColor">Hintergrund</label>
-      <input type="color" id="set-bgcolor" value="#0f0f1a" />
+      <input type="color" id="set-bgcolor" value="#1a1a1a" />
     </div>
     <div class="settings-section">
       <label data-i18n="bgImage">Bild</label>
       <input type="file" id="set-bgimage" accept="image/*" />
       <button id="btn-clear-bg" class="btn small ghost" data-i18n="clearBg">Entfernen</button>
     </div>
+    <div class="settings-section">
+      <label data-i18n="perspective">3D-Brett</label>
+      <input type="range" id="set-perspective" min="0" max="65" value="48" />
+    </div>
   </div>
 
-  <!-- Chat panel (overlay, opened from gear area) -->
   <div id="chat-panel" class="chat-overlay hidden">
     <div class="chat-header">
       <span data-i18n="chat">Chat</span>
@@ -59,28 +63,18 @@
       <button id="btn-send" class="send-btn">➤</button>
     </div>
     <div id="emoji-picker" class="hidden">
-      <button data-emoji="😀">😀</button>
-      <button data-emoji="😂">😂</button>
-      <button data-emoji="😎">😎</button>
-      <button data-emoji="🤔">🤔</button>
-      <button data-emoji="😮">😮</button>
-      <button data-emoji="😢">😢</button>
-      <button data-emoji="🔥">🔥</button>
-      <button data-emoji="👍">👍</button>
-      <button data-emoji="👎">👎</button>
-      <button data-emoji="♟️">♟️</button>
-      <button data-emoji="🏆">🏆</button>
-      <button data-emoji="💥">💥</button>
-      <button data-emoji="🤝">🤝</button>
-      <button data-emoji="❤️">❤️</button>
-      <button data-emoji="🫡">🫡</button>
+      <button data-emoji="😀">😀</button><button data-emoji="😂">😂</button>
+      <button data-emoji="😎">😎</button><button data-emoji="🤔">🤔</button>
+      <button data-emoji="😮">😮</button><button data-emoji="😢">😢</button>
+      <button data-emoji="🔥">🔥</button><button data-emoji="👍">👍</button>
+      <button data-emoji="👎">👎</button><button data-emoji="♟️">♟️</button>
+      <button data-emoji="🏆">🏆</button><button data-emoji="💥">💥</button>
+      <button data-emoji="🤝">🤝</button><button data-emoji="❤️">❤️</button>
     </div>
   </div>
 
-  <!-- Toast (short messages that fade) -->
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Start -->
   <div id="start-screen" class="screen">
     <div class="card start-card">
       <div class="logo">♟️</div>
@@ -95,7 +89,6 @@
     </div>
   </div>
 
-  <!-- Lobby -->
   <div id="lobby-screen" class="screen hidden">
     <div class="card">
       <div class="code-display">
@@ -108,7 +101,6 @@
     </div>
   </div>
 
-  <!-- Name modal -->
   <div id="name-modal" class="overlay hidden">
     <div class="card">
       <p data-i18n="yourName">Dein Name</p>
@@ -117,10 +109,13 @@
     </div>
   </div>
 
-  <!-- Game -->
   <div id="game-screen" class="screen hidden">
-    <div id="board-wrap">
-      <div id="board"></div>
+    <div id="scene">
+      <div id="board-frame">
+        <div id="board-3d">
+          <div id="board"></div>
+        </div>
+      </div>
     </div>
     <div class="game-footer">
       <div id="captured-white" class="captured"></div>
@@ -139,14 +134,13 @@
     </div>
   </div>
 
-  <!-- Promotion -->
   <div id="promotion-modal" class="overlay hidden">
     <div class="card promotion">
       <div class="promo-pieces">
-        <button data-piece="q">♕</button>
-        <button data-piece="r">♖</button>
-        <button data-piece="b">♗</button>
-        <button data-piece="n">♘</button>
+        <button data-piece="q" data-sym="♕">♕</button>
+        <button data-piece="r" data-sym="♖">♖</button>
+        <button data-piece="b" data-sym="♗">♗</button>
+        <button data-piece="n" data-sym="♘">♘</button>
       </div>
     </div>
   </div>
